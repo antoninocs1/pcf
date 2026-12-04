@@ -247,6 +247,15 @@ PCF.App = (() => {
                   ${_instagramSvgSm} @promoverobem
                 </a>
               </div>
+              <p class="landing-apps-label">Conheça também</p>
+              <div class="landing-about-contacts landing-apps">
+                <a href="https://antoninocs1.github.io/DinoGames/" target="_blank" rel="noopener" class="landing-contact-btn" title="Coleção de jogos clássicos no navegador">
+                  <img src="Img/dino.svg" alt="" width="20" height="20"> DinoGames
+                </a>
+                <a href="https://antoninocs1.github.io/SSena/" target="_blank" rel="noopener" class="landing-contact-btn" title="Gerador de cartões, resultados e a matemática das loterias">
+                  <img src="Img/ssena.svg" alt="" width="20" height="20"> SSena — Loterias e Probabilidades
+                </a>
+              </div>
             </div>
             <div class="landing-about-stats">
               <div class="landing-stat">
@@ -986,6 +995,15 @@ PCF.App = (() => {
     { standalone: true, adminOnly: true, hash: '#importexport',    icon: 'upload',   label: 'Importar / Exportar' },
   ];
 
+  /* Outros apps do autor (abrem em nova aba; ficam fora do menu interno e da busca) */
+  const OUTROS_APPS = [
+    { href: 'https://antoninocs1.github.io/DinoGames/', img: 'Img/dino.svg', label: 'DinoGames', title: 'DinoGames - coleção de jogos clássicos no navegador' },
+    { href: 'https://antoninocs1.github.io/SSena/', img: 'Img/ssena.svg', label: 'SSena', title: 'SSena - Loterias e Probabilidades' },
+  ];
+  const renderOutrosApps = () => `
+    <p class="nav-apps-label">Outros apps</p>
+    ${OUTROS_APPS.map(a => `<a href="${a.href}" class="nav-link nav-app" target="_blank" rel="noopener" title="${a.title}"><span class="nav-icon"><img src="${a.img}" alt="" width="18" height="18"></span><span class="nav-label">${a.label}</span><i data-lucide="external-link" class="nav-app-ext"></i></a>`).join('')}`;
+
   const _navExpanded = () => { try { return JSON.parse(localStorage.getItem('pcf_nav_expanded') || '{}'); } catch { return {}; } };
   const _navSaveExpanded = (obj) => { try { localStorage.setItem('pcf_nav_expanded', JSON.stringify(obj)); } catch {} };
 
@@ -1410,6 +1428,7 @@ PCF.App = (() => {
           </div>
           <nav class="sidebar-nav" id="sidebar-nav">
             ${renderNav()}
+            ${renderOutrosApps()}
           </nav>
           <div class="sidebar-footer">
             <span class="app-version">Versão ${PCF.APP_VERSION}</span>
