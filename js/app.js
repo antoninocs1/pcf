@@ -255,6 +255,9 @@ PCF.App = (() => {
                 <a href="https://antoninocs1.github.io/SSena/" target="_blank" rel="noopener" class="landing-contact-btn" title="Gerador de cartões, resultados e a matemática das loterias">
                   <img src="Img/ssena.svg" alt="" width="20" height="20"> SSena — Loterias e Probabilidades
                 </a>
+                <a href="https://antoninocs1.github.io/MathAcs/" target="_blank" rel="noopener" class="landing-contact-btn" title="Calculadora científica, equações, sistemas lineares, bases numéricas e conversões de unidades">
+                  <img src="Img/mathacs.svg" alt="" width="20" height="20"> MathAcs — Matemática e Conversões
+                </a>
               </div>
             </div>
             <div class="landing-about-stats">
@@ -999,6 +1002,7 @@ PCF.App = (() => {
   const OUTROS_APPS = [
     { href: 'https://antoninocs1.github.io/DinoGames/', img: 'Img/dino.svg', label: 'DinoGames', title: 'DinoGames - coleção de jogos clássicos no navegador' },
     { href: 'https://antoninocs1.github.io/SSena/', img: 'Img/ssena.svg', label: 'SSena', title: 'SSena - Loterias e Probabilidades' },
+    { href: 'https://antoninocs1.github.io/MathAcs/', img: 'Img/mathacs.svg', label: 'MathAcs', title: 'MathAcs - Matemática e Conversões' },
   ];
   const renderOutrosApps = () => `
     <p class="nav-apps-label">Outros apps</p>

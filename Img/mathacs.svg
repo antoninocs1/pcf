@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Logo do MathAcs: quatro teclas de calculadora com as quatro operações (azul e âmbar). -->
+  <g stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round">
+    <rect x="7" y="7" width="40" height="40" rx="11" fill="#3b82f6"/>
+    <rect x="53" y="7" width="40" height="40" rx="11" fill="#f59e0b"/>
+    <rect x="7" y="53" width="40" height="40" rx="11" fill="#f59e0b"/>
+    <rect x="53" y="53" width="40" height="40" rx="11" fill="#3b82f6"/>
+  </g>
+  <g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M27 17v20M17 27h20"/>
+    <path d="M63 27h20"/>
+    <path d="M20 66l14 14M34 66l-14 14"/>
+    <path d="M63 73h20"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="73" cy="63.5" r="3.6"/>
+    <circle cx="73" cy="82.5" r="3.6"/>
+  </g>
+</svg>
