@@ -4,7 +4,7 @@
    usa o cache quando estiver offline. Firebase/Firestore e
    requisições de outras origens não passam pelo cache.
    ======================================================== */
-const CACHE_NAME = 'pcf-shell-v7';
+const CACHE_NAME = 'pcf-shell-v8';
 const SHELL = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const SHELL = [
   './Img/dino.svg',
   './Img/ssena.svg',
   './Img/mathacs.svg',
+  './Img/evanglar.svg',
 ];
 
 self.addEventListener('install', (event) => {

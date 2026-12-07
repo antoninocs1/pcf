@@ -258,6 +258,9 @@ PCF.App = (() => {
                 <a href="https://antoninocs1.github.io/MathAcs/" target="_blank" rel="noopener" class="landing-contact-btn" title="Calculadora científica, equações, sistemas lineares, bases numéricas e conversões de unidades">
                   <img src="Img/mathacs.svg" alt="" width="20" height="20"> MathAcs — Matemática e Conversões
                 </a>
+                <a href="https://antoninocs1.github.io/EvangLar/" target="_blank" rel="noopener" class="landing-contact-btn" title="Leituras de O Evangelho Segundo o Espiritismo, Minutos de Sabedoria e Vida Feliz">
+                  <img src="Img/evanglar.svg" alt="" width="20" height="20"> EvangLar — Evangelho no Lar
+                </a>
               </div>
             </div>
             <div class="landing-about-stats">
@@ -1003,6 +1006,7 @@ PCF.App = (() => {
     { href: 'https://antoninocs1.github.io/DinoGames/', img: 'Img/dino.svg', label: 'DinoGames', title: 'DinoGames - coleção de jogos clássicos no navegador' },
     { href: 'https://antoninocs1.github.io/SSena/', img: 'Img/ssena.svg', label: 'SSena', title: 'SSena - Loterias e Probabilidades' },
     { href: 'https://antoninocs1.github.io/MathAcs/', img: 'Img/mathacs.svg', label: 'MathAcs', title: 'MathAcs - Matemática e Conversões' },
+    { href: 'https://antoninocs1.github.io/EvangLar/', img: 'Img/evanglar.svg', label: 'EvangLar', title: 'EvangLar - Evangelho no Lar' },
   ];
   const renderOutrosApps = () => `
     <p class="nav-apps-label">Outros apps</p>
