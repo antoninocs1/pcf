@@ -35,7 +35,7 @@ PCF.Pages = PCF.Pages || {};
           <div class="imc-table-container">
             <h3>Tabela de Referência</h3>
             <table class="table"><thead><tr><th>IMC</th><th>Classificação</th><th>Grau</th></tr></thead>
-            <tbody>${H.IMC_CLASS.map((c, i) => `<tr id="imc-row-${i}"><td>${c.max === Infinity ? 'Maior que ' + c.min : i === 0 ? 'Menor que ' + c.max : 'Entre ' + c.min + ' e ' + c.max}</td><td>${c.nome}</td><td>${c.grau}</td></tr>`).join('')}</tbody></table>
+            <tbody>${H.IMC_CLASS.map((c, i) => `<tr id="imc-row-${i}"><td>${c.max === Infinity ? c.min + ' ou mais' : i === 0 ? 'Menor que ' + c.max : 'De ' + c.min + ' a menos de ' + c.max}</td><td>${c.nome}</td><td>${c.grau}</td></tr>`).join('')}</tbody></table>
           </div>
         </div>
         <div class="imc-history">

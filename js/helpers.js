@@ -62,12 +62,12 @@ PCF.Helpers = (() => {
   const dataISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const hoje = () => dataISO();
   const horaAtual = () => new Date().toTimeString().slice(0, 5);
-
-  /* Hash simples para senha (NÃO é criptograficamente seguro - uso local apenas) */
-  const hashSenha = (s) => {
-    let h = 0;
-    for (let i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
-    return 'h' + Math.abs(h).toString(36);
+  // Sem hora marcada, só atrasa no dia seguinte
+  const compromissoAtrasado = (data, hora) => {
+    if (!data) return false;
+    if (!hora) return data < hoje();
+    const quando = new Date(`${data}T${hora.length === 5 ? `${hora}:00` : hora}`);
+    return !Number.isNaN(quando.getTime()) && quando < new Date();
   };
 
   const formatarCPF = (v) => {
@@ -117,11 +117,12 @@ PCF.Helpers = (() => {
 
   const calcularIMC = (peso, altura) => (altura > 0 && peso > 0) ? peso / (altura * altura) : 0;
 
+  // min incluído, max excluído: sem intervalos entre uma faixa e outra
   const IMC_CLASS = [
     { min: 0, max: 18.5, nome: 'Magreza', grau: 0 },
-    { min: 18.5, max: 24.9, nome: 'Normal', grau: 0 },
-    { min: 25, max: 29.9, nome: 'Sobrepeso', grau: 1 },
-    { min: 30, max: 39.9, nome: 'Obesidade', grau: 2 },
+    { min: 18.5, max: 25, nome: 'Normal', grau: 0 },
+    { min: 25, max: 30, nome: 'Sobrepeso', grau: 1 },
+    { min: 30, max: 40, nome: 'Obesidade', grau: 2 },
     { min: 40, max: Infinity, nome: 'Obesidade Grave', grau: 3 },
   ];
 
@@ -141,19 +142,6 @@ PCF.Helpers = (() => {
     const lines = [headers.join(d)];
     rows.forEach(r => lines.push(headers.map(h => escape(r[h])).join(d)));
     return lines.join('\r\n');
-  };
-
-  const _splitCSVLine = (line, d) => {
-    const vals = [];
-    let current = '';
-    let inQuotes = false;
-    for (const ch of line) {
-      if (ch === '"') { inQuotes = !inQuotes; }
-      else if (ch === d && !inQuotes) { vals.push(current.trim()); current = ''; }
-      else { current += ch; }
-    }
-    vals.push(current.trim());
-    return vals;
   };
 
   const parseCSV = (text, fallbackHeaders) => {
@@ -600,13 +588,13 @@ PCF.Helpers = (() => {
     MESES, DIAS_SEMANA, FORMAS_PAGAMENTO, TIPOS_DESPESA, ICONES_PAGAMENTO,
     PGTO_CARTAO_COMPRA, PGTO_CARTAO_PAGAMENTO, CAT_PAGAMENTO_FATURA,
     ehPagamentoFatura, semPagamentoFatura, aplicarSufixoParcela, estiloIconePgto,
-    formatarMoeda, formatarData, extrairInfoData, dataISO, hoje, horaAtual,
+    formatarMoeda, formatarData, extrairInfoData, dataISO, hoje, horaAtual, compromissoAtrasado,
     FREQUENCIAS_MEDICAMENTO, normalizarFrequencia, gerarHorariosDose, horariosMedicamento, diaSemanaMedicamento, dosesDoDia, diasEstoqueMedicamento,
     HUMORES, HUMORES_SONHO, getHumor, humorDeEmocao, emocaoDeHumor, emocaoPositiva, salvarHumorDiario, compartilharSentimento, sentimentoParaDiario, sentimentoParaEmocao,
     adesaoPeriodo, tipoHabito, metaOcorrencias, alternarHabito, registrarOcorrenciaHabito, formRecolhivel, pedirAbrirFormulario,
-    hashSenha, formatarCPF, formatarTelefone,
+    formatarCPF, formatarTelefone,
     calcularResumo, agruparPorCategoria, agruparPorMes, calcularIMC, IMC_CLASS,
     toCSV, parseCSV, downloadCSV, parseValorBR, parseDateBR, normalizarHora, extrairHorarios, readFileAutoEncoding, esc,
-    makeTableResizable, initResizableTables,
+    initResizableTables,
   };
 })();

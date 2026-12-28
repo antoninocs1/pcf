@@ -528,11 +528,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
   display: inline-flex; align-items: center; gap: 4px;
   padding: 4px 10px; border-radius: 12px; font-size: .8rem;
 }
-.chip-del {
-  background: none; border: none; color: inherit; cursor: pointer;
-  font-size: 1rem; margin-left: 2px; opacity: .7;
-}
-.chip-del:hover { opacity: 1; }
 
 /* ==================== SUBCAT ROWS (Config. Categorias) ==================== */
 .subcat-list { display: flex; flex-direction: column; gap: 6px; }
@@ -612,7 +607,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 .emocao-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .emocao-data { font-size: .82rem; color: var(--text-muted); }
 .emocao-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.emocao-situacao { font-size: .86rem; color: var(--text-muted); margin-bottom: 4px; }
 .emocao-descricao { font-size: .86rem; color: var(--text); }
 .vida-feliz-banner { margin-bottom: 20px; }
 
@@ -959,20 +953,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 /* ==================== PARTÍCULAS ==================== */
 #pcf-particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
-.particle-toggle-wrap {
-  display: inline-flex; align-items: center; cursor: pointer;
-  margin-left: 6px; vertical-align: middle;
-}
-.particle-toggle-wrap input[type="checkbox"] {
-  width: 13px; height: 13px; margin: 0; accent-color: var(--accent);
-  flex-shrink: 0; cursor: pointer;
-}
-.particle-toggle-label {
-  font-size: 1rem; line-height: 1; margin-left: 2px; opacity: .65;
-  transition: opacity .2s, transform .2s;
-}
-.particle-toggle-wrap:hover .particle-toggle-label { opacity: 1; transform: scale(1.2); }
-.particle-toggle-wrap input:checked ~ .particle-toggle-label { opacity: 1; }
 
 /* ==================== ANIVERSÁRIOS ==================== */
 .aniversarios-panel {
@@ -1239,9 +1219,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
   font-weight: 700;
   line-height: 1;
   box-shadow: 0 6px 14px rgba(59,130,246,.2);
-}
-.agenda-calendar-count-empty {
-  visibility: hidden;
 }
 
 .status-badge {
@@ -2020,9 +1997,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 .diario-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
 .diario-today-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 .diario-saved-msg { color: var(--success); font-size: .9rem; }
-.diario-entry { margin-bottom: 14px; }
-.diario-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.diario-entry-text { margin: 0; font-size: .92rem; line-height: 1.6; white-space: pre-wrap; color: var(--text-muted); }
 .diario-index { display: flex; flex-direction: column; gap: 6px; }
 .diario-index-item {
   display: flex; flex-direction: column; gap: 4px; padding: 10px 14px;
@@ -2242,7 +2216,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
   flex-shrink: 0;
 }
 .landing-brand:hover { text-decoration: none; }
-.landing-brand-icon { font-size: 1.6rem; line-height: 1; }
 .landing-brand-name { font-size: 1.1rem; font-weight: 700; color: var(--text); display: block; line-height: 1.2; }
 .landing-brand-sub { font-size: .65rem; color: var(--text-muted); display: block; white-space: nowrap; }
 
@@ -4463,3 +4436,16 @@ a.hoje-item-nome:hover { color: var(--accent); }
 .pcf-combo-lista .diario-humor-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media print { .pcf-combo-lista { display: none !important; } }
 .landing-about-contacts.landing-apps { margin-top: 0; }
+
+/* ---- Aviso de sincronização (alterações a enviar / dados de outro aparelho) ---- */
+.sync-bar {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 900;
+  display: flex; align-items: center; gap: 12px;
+  width: max-content; max-width: calc(100vw - 24px); padding: 10px 14px;
+  background: var(--bg-card); color: var(--text);
+  border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.35); font-size: .88rem;
+}
+.sync-bar .btn { flex-shrink: 0; }
+.sync-bar-erro { border-left-color: var(--warning); }
+@media print { .sync-bar { display: none; } }

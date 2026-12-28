@@ -428,51 +428,6 @@ PCF.Pages = PCF.Pages || {};
       };
     };
 
-    const formatTempoRelativo = (iso) => {
-      if (!iso) return '-';
-      const diff = Date.now() - new Date(iso).getTime();
-      if (!Number.isFinite(diff)) return H.formatarData(iso);
-      const min = Math.max(0, Math.floor(diff / 60000));
-      if (min < 1) return 'agora';
-      if (min < 60) return `há ${min} minuto${min === 1 ? '' : 's'}`;
-      const horas = Math.floor(min / 60);
-      if (horas < 24) return `há cerca de ${horas} hora${horas === 1 ? '' : 's'}`;
-      const dias = Math.floor(horas / 24);
-      if (dias < 30) return `há ${dias} dia${dias === 1 ? '' : 's'}`;
-      return H.formatarData(iso);
-    };
-
-    const labelAtividade = (atividade, user) => {
-      const nome = user?.nome || user?.email || 'Usuário';
-      const labels = {
-        login: 'fez login',
-        logout: 'fez logout',
-        conta_criada: 'criou a conta',
-        perfil_atualizado: 'atualizou os dados do usuário',
-      };
-      return `${nome} ${labels[atividade.tipo] || 'realizou uma atividade'}`;
-    };
-
-    const renderAtividadesUsuario = async (user, target) => {
-      if (!target || !user) return;
-      target.innerHTML = '<p class="empty-text">Carregando atividades...</p>';
-      const atividades = await S.getAtividadesUsuario(user.id);
-      target.innerHTML = `
-        <div class="table-container user-activity-table profile-activity-scroll">
-          <table class="table">
-            <thead><tr><th style="width:54px"></th><th>Evento</th><th>Data</th></tr></thead>
-            <tbody>${atividades.length ? atividades.map(a => `
-              <tr>
-                <td class="user-activity-icon"><i data-lucide="user"></i></td>
-                <td>${H.esc(labelAtividade(a, user))}</td>
-                <td class="text-muted">${formatTempoRelativo(a.data)}</td>
-              </tr>`).join('') : `<tr><td colspan="3" class="empty-text">Nenhuma atividade registrada.</td></tr>`}
-            </tbody>
-          </table>
-        </div>`;
-      if (window.lucide) lucide.createIcons();
-    };
-
     const showUserModal = (user) => {
       const isEdit = !!user;
       const overlay = document.createElement('div');
@@ -501,10 +456,16 @@ PCF.Pages = PCF.Pages || {};
                 <div class="form-group">
                   <label>E-mail</label><input type="email" id="um-email" value="${H.esc(user?.email || '')}" required>
                 </div>
+                ${isEdit ? `
+                <div class="form-group">
+                  <label>Senha</label>
+                  <div><button type="button" class="btn btn-secondary btn-sm" id="um-reset-senha">Enviar e-mail para redefinir a senha</button></div>
+                  <small class="text-muted" id="um-reset-msg">Só o próprio usuário pode trocar a senha, pelo link enviado ou em Meu perfil.</small>
+                </div>` : `
                 <div class="form-row">
-                  <div class="form-group"><label>${isEdit ? 'Nova Senha (deixe vazio para manter)' : 'Senha'}</label><input type="password" id="um-pass" ${isEdit ? '' : 'required'} minlength="4"></div>
-                  <div class="form-group"><label>Confirmar Senha</label><input type="password" id="um-pass2" ${isEdit ? '' : 'required'}></div>
-                </div>
+                  <div class="form-group"><label>Senha</label><input type="password" id="um-pass" required minlength="6"></div>
+                  <div class="form-group"><label>Confirmar Senha</label><input type="password" id="um-pass2" required></div>
+                </div>`}
                 ${S.currentUserIsAdmin() ? `
                 <div class="form-row">
                   <div class="form-group">
@@ -539,7 +500,7 @@ PCF.Pages = PCF.Pages || {};
         if (backBtn) backBtn.hidden = name !== 'atividades';
         if (name === 'atividades' && isEdit && !atividadesCarregadas) {
           atividadesCarregadas = true;
-          renderAtividadesUsuario(user, overlay.querySelector('#um-atividades'));
+          PCF.App.renderAtividades(user, overlay.querySelector('#um-atividades'));
         }
       };
       overlay.querySelectorAll('.user-modal-tab').forEach(tab => {
@@ -551,11 +512,25 @@ PCF.Pages = PCF.Pages || {};
       document.getElementById('um-cancel').onclick = () => overlay.remove();
       overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
+      const resetBtn = document.getElementById('um-reset-senha');
+      if (resetBtn) resetBtn.onclick = async () => {
+        const msg = document.getElementById('um-reset-msg');
+        if (!confirm(`Enviar para ${user.email} o link de redefinição de senha?`)) return;
+        resetBtn.disabled = true;
+        try {
+          await PCF.Firebase.auth.sendPasswordResetEmail(user.email);
+          msg.textContent = `Link enviado para ${user.email}, se houver uma conta com esse e-mail.`;
+        } catch (err) {
+          msg.textContent = `O e-mail não foi enviado: ${err.message}`;
+          resetBtn.disabled = false;
+        }
+      };
+
       document.getElementById('user-modal-form').onsubmit = async (e) => {
         e.preventDefault();
         const errEl = document.getElementById('um-error');
-        const p1 = document.getElementById('um-pass').value;
-        const p2 = document.getElementById('um-pass2').value;
+        const p1 = document.getElementById('um-pass')?.value;
+        const p2 = document.getElementById('um-pass2')?.value;
         if (p1 && p1 !== p2) { errEl.textContent = 'As senhas não coincidem'; errEl.style.display = 'block'; return; }
 
         const data = {
@@ -566,7 +541,6 @@ PCF.Pages = PCF.Pages || {};
           dataNascimento: document.getElementById('um-nasc').value,
           login: document.getElementById('um-email').value.trim(),
         };
-        if (p1) data.newPassword = p1;
         if (S.currentUserIsAdmin()) {
           data.isAdmin = !!(document.getElementById('um-admin')?.checked);
         }
@@ -595,6 +569,8 @@ PCF.Pages = PCF.Pages || {};
       </div>`;
 
     const rows = await S.getRelatorioUsoFuncionalidades();
+    // Trocou de tela durante a carga: não escreve por cima da nova
+    if (location.hash.split('?')[0] !== '#relatorio-uso') return;
     const all = rows.flatMap(row => (row.usos || []).map(uso => ({ ...uso, user: row.user })));
     const byFeature = new Map();
     const byUserFeature = new Map();
@@ -726,7 +702,7 @@ PCF.Pages = PCF.Pages || {};
             <div class="ie-import-block">
               <label>Importar Usuários (CSV)</label>
               <input type="file" id="imp-users" accept=".csv" class="input-file">
-              <p class="text-muted">Colunas: nome, cpf, email, telefone, dataNascimento, login, senha</p>
+              <p class="text-muted">Colunas: nome, cpf, email, telefone, dataNascimento, login, senha (obrigatória, mín. 6 caracteres)</p>
             </div>
             <div class="ie-import-block">
               <label>Importar Mensagens (CSV)</label>
@@ -777,7 +753,8 @@ PCF.Pages = PCF.Pages || {};
     // EXPORTAR CATEGORIAS
     document.getElementById('exp-cats').onclick = () => {
       const cats = S.getCategorias();
-      const rows = cats.map(c => ({ tipoOperacao: c.tipoOperacao, categoria: c.categoria, subcategorias: (c.subcategorias || []).join('; ') }));
+      const rows = cats.map(c => ({ tipoOperacao: c.tipoOperacao, categoria: c.categoria, subcategorias: (c.subcategorias || [])
+        .map(s => (typeof s === 'string' ? s : `${s.nome}${s.tipo ? ` (${s.tipo})` : ''}`)).join('; ') }));
       H.downloadCSV(H.toCSV(rows, ['tipoOperacao', 'categoria', 'subcategorias']), 'categorias.csv');
     };
 
@@ -806,10 +783,11 @@ PCF.Pages = PCF.Pages || {};
       H.downloadCSV(H.toCSV(rows, headers), 'linha-do-tempo.csv');
     };
 
-    const showMsg = (text, type) => {
+    // duracao 0: a mensagem fica na tela
+    const showMsg = (text, type, duracao = 4000) => {
       const el = document.getElementById('ie-msg');
       if (el) el.innerHTML = `<div class="alert alert-${type}">${text}</div>`;
-      setTimeout(() => { if (el) el.innerHTML = ''; }, 4000);
+      if (duracao) setTimeout(() => { if (el) el.innerHTML = ''; }, duracao);
     };
 
     // IMPORTAR TRANSAÇÕES
@@ -850,16 +828,20 @@ PCF.Pages = PCF.Pages || {};
         try {
           const rows = H.parseCSV(text);
           let count = 0;
+          const recusados = [];
           for (const r of rows) {
             if (!r.email || !r.nome) continue;
-            const pass = r.senha || '123456';
+            // Sem senha padrão: uma senha conhecida deixaria a conta aberta a qualquer pessoa
+            if ((r.senha || '').length < 6) { recusados.push(`${r.email}: sem senha de ao menos 6 caracteres`); continue; }
             const res = await S.createUser({
               nome: r.nome, cpf: r.cpf || '', email: r.email, telefone: r.telefone || '',
               dataNascimento: r.dataNascimento || '', login: r.login || r.email,
-            }, pass);
-            if (res.ok) count++;
+            }, r.senha);
+            if (res.ok) count++; else recusados.push(`${r.email}: ${res.msg}`);
           }
-          showMsg(`✅ ${count} usuários importados!`, 'success');
+          if (recusados.length) {
+            showMsg(`${count} usuários importados. Não importados:<br>${recusados.map(H.esc).join('<br>')}`, 'error', 0);
+          } else showMsg(`✅ ${count} usuários importados!`, 'success');
         } catch (err) { showMsg('❌ Erro ao importar: ' + err.message, 'error'); }
       });
       inputEl.value = '';
@@ -1127,8 +1109,6 @@ PCF.Pages = PCF.Pages || {};
 
   /* ==================== DIÁRIO ==================== */
   PCF.Pages.diario = (container) => {
-    const userId = S.currentUserId();
-    const KEY = `pcf_diario_${userId}`;
     const load = () => S.getDiario();
     const saveDiary = (arr) => S.saveDiario(arr);
     const fmtDate = (d) => { if (!d) return ''; const [y, m, dia] = d.split('-'); return `${dia}/${m}/${y}`; };
@@ -1722,19 +1702,6 @@ PCF.Pages = PCF.Pages || {};
         </div>`;
     };
 
-    const isCompromissoAtrasado = (data, hora) => {
-      if (!data) return false;
-      const agora = new Date();
-      if (!hora) {
-        const hoje = H.dataISO(agora);
-        return data < hoje;
-      }
-      const horaCompleta = hora.length === 5 ? `${hora}:00` : hora;
-      const dateTime = new Date(`${data}T${horaCompleta}`);
-      if (Number.isNaN(dateTime.getTime())) return false;
-      return dateTime < agora;
-    };
-
     /* ---- Seção: Diário ---- */
     const renderDiario = () => {
       const entries = [...S.getDiario()].sort((a, b) => b.data.localeCompare(a.data));
@@ -2274,7 +2241,7 @@ PCF.Pages = PCF.Pages || {};
           hora: document.getElementById('gb-ag-hora').value,
           status: document.getElementById('gb-ag-status').value,
         };
-        if (isCompromissoAtrasado(data.data, data.hora)) {
+        if (H.compromissoAtrasado(data.data, data.hora)) {
           alert('Data/horário atrasado!');
           return;
         }

@@ -3,7 +3,7 @@
    ======================================================== */
 window.PCF = window.PCF || {};
 PCF.Pages = PCF.Pages || {};
-PCF.APP_VERSION = '1.008';
+PCF.APP_VERSION = '1.009';
 /* Flag Counter (visitantes por país): servidor e código do contador do PCF, criado em
    flagcounter.com. Estão no endereço que o site fornece:
    https://s05.flagcounter.com/count2/AbCd/... -> 's05/AbCd'.
@@ -1282,7 +1282,7 @@ PCF.App = (() => {
     return `${nome} ${labels[atividade.tipo] || 'realizou uma atividade'}`;
   };
 
-  const renderMinhasAtividades = async (user, target) => {
+  const renderAtividades = async (user, target) => {
     if (!target || !user) return;
     target.innerHTML = '<p class="empty-text">Carregando atividades...</p>';
     const atividades = await S.getAtividadesUsuario(user.id);
@@ -1334,8 +1334,8 @@ PCF.App = (() => {
         <hr style="margin:14px 0">
         <p style="font-size:.85rem;color:var(--text-muted)">Alterar senha — deixe em branco para não alterar</p>
         <div class="form-row">
-          <div class="form-group"><label>Senha Atual</label><input type="password" id="mp-pass-atual" autocomplete="current-password"></div>
-          <div class="form-group"><label>Nova Senha</label><input type="password" id="mp-pass-new" autocomplete="new-password" minlength="4"></div>
+          ${S.temSenha() ? '<div class="form-group"><label>Senha Atual</label><input type="password" id="mp-pass-atual" autocomplete="current-password"></div>' : ''}
+          <div class="form-group"><label>Nova Senha</label><input type="password" id="mp-pass-new" autocomplete="new-password" minlength="6"></div>
           <div class="form-group"><label>Confirmar</label><input type="password" id="mp-pass-new2" autocomplete="new-password"></div>
         </div>
         <div id="mp-error" class="alert alert-error" style="display:none"></div>
@@ -1361,7 +1361,7 @@ PCF.App = (() => {
       overlay.querySelector('#mp-back').hidden = name !== 'atividades';
       if (name === 'atividades' && !atividadesCarregadas) {
         atividadesCarregadas = true;
-        renderMinhasAtividades(user, overlay.querySelector('#mp-atividades'));
+        renderAtividades(user, overlay.querySelector('#mp-atividades'));
       }
     };
     overlay.querySelectorAll('.user-modal-tab').forEach(tab => {
@@ -1372,14 +1372,14 @@ PCF.App = (() => {
     const close = () => overlay.remove();
     overlay.onclick = e => { if (e.target === overlay) close(); };
     document.getElementById('mp-cancel').onclick = close;
-    document.getElementById('mp-save').onclick = () => {
+    document.getElementById('mp-save').onclick = async () => {
       const errEl = document.getElementById('mp-error');
       errEl.style.display = 'none';
       const nome = document.getElementById('mp-nome').value.trim();
       const email = document.getElementById('mp-email').value.trim();
       const tel = document.getElementById('mp-tel').value.trim();
       const nasc = document.getElementById('mp-nasc').value;
-      const passAtual = document.getElementById('mp-pass-atual').value;
+      const passAtual = document.getElementById('mp-pass-atual')?.value || '';
       const passNew = document.getElementById('mp-pass-new').value;
       const passNew2 = document.getElementById('mp-pass-new2').value;
       if (!nome) { errEl.textContent = 'Nome é obrigatório'; errEl.style.display = 'block'; return; }
@@ -1387,15 +1387,26 @@ PCF.App = (() => {
       if (passNew) {
         if (passNew.length < 6) { errEl.textContent = 'Nova senha deve ter ao menos 6 caracteres'; errEl.style.display = 'block'; return; }
         if (passNew !== passNew2) { errEl.textContent = 'As senhas não coincidem'; errEl.style.display = 'block'; return; }
-        updates.newPassword = passNew;
       }
-      S.updateUser(session.userId, updates).then(() => {
+      const mostrarErro = (msg) => { errEl.textContent = msg; errEl.style.display = 'block'; };
+      const salvarBtn = document.getElementById('mp-save');
+      salvarBtn.disabled = true;
+      try {
+        // A senha vem primeiro: se for recusada, nada é salvo e a janela continua aberta
+        if (passNew) {
+          const troca = await S.alterarSenha(passAtual, passNew);
+          if (!troca.ok) { mostrarErro(troca.msg); return; }
+        }
+        const res = await S.updateUser(session.userId, updates);
+        if (!res.ok) { mostrarErro(res.msg); return; }
         const nameEl = document.querySelector('.user-name');
         if (nameEl) nameEl.textContent = nome;
         close();
-      }).catch(err => {
-        errEl.textContent = err.message || 'Erro ao salvar'; errEl.style.display = 'block';
-      });
+      } catch (err) {
+        mostrarErro(err.message || 'Erro ao salvar');
+      } finally {
+        salvarBtn.disabled = false;
+      }
     };
   };
 
@@ -1475,7 +1486,11 @@ PCF.App = (() => {
           <button type="button" class="quick-add-btn" id="quick-add-btn" aria-label="Registro rápido" aria-expanded="false" title="Registro rápido"><i data-lucide="plus"></i></button>
         </div>
       </div>`;
-    document.getElementById('btn-logout').onclick = () => { S.clearSession(); };
+    document.getElementById('btn-logout').onclick = () => {
+      if (PCF.Sync.situacao().pendentes
+        && !confirm('Há alterações ainda não enviadas. Elas ficam guardadas neste aparelho e serão enviadas quando você entrar de novo aqui. Sair mesmo assim?')) return;
+      S.clearSession();
+    };
     // onAuthStateChanged cuidará do renderLogin após signOut
     const gearBtn = document.getElementById('btn-meu-perfil');
     if (gearBtn) gearBtn.onclick = openMeuPerfil;
@@ -1651,6 +1666,7 @@ PCF.App = (() => {
       return;
     }
     _rotaAtual = location.hash;
+    PCF.Sync.aplicarRemotos();
     destroyCharts();
     const hash = location.hash.split('?')[0] || '#dashboard';
     // Guarda rotas exclusivas de administrador
@@ -1715,7 +1731,7 @@ PCF.App = (() => {
       try {
         const renderResult = renderFn(mc);
         if (renderResult && typeof renderResult.catch === 'function') {
-          renderResult.then(() => applyStandardHeader(mc, hash)).catch(() => {});
+          renderResult.then(() => { if (location.hash.split('?')[0] === hash) applyStandardHeader(mc, hash); }).catch(() => {});
           renderResult.catch(err => {
             console.error('[PCF] Erro ao renderizar página', hash, err);
             mc.innerHTML = `<div class="page"><div class="alert alert-error">
@@ -1743,6 +1759,44 @@ PCF.App = (() => {
       }
     }
   };
+
+  /* ==================== AVISO DE SINCRONIZAÇÃO ==================== */
+  const renderSyncBar = () => {
+    const { pendentes, erro, atualizacoes } = PCF.Sync.situacao();
+    let texto = '';
+    let botao = '';
+    if (erro && pendentes) {
+      const guardado = erro.semEspaco
+        ? 'Não feche esta página: o aparelho está sem espaço para guardá-las.'
+        : 'Elas estão guardadas neste aparelho.';
+      texto = erro.offline
+        ? `Sem conexão: há alterações a enviar. ${guardado}`
+        : `Não foi possível salvar no servidor (${erro.msg}). ${guardado}`;
+      botao = 'Tentar agora';
+    } else if (atualizacoes) {
+      texto = 'Há dados novos de outro aparelho.';
+      botao = 'Atualizar tela';
+    }
+    let barra = document.getElementById('pcf-sync-bar');
+    if (!texto) { barra?.remove(); return; }
+    if (!barra) {
+      barra = document.createElement('div');
+      barra.id = 'pcf-sync-bar';
+      barra.className = 'sync-bar';
+      barra.setAttribute('role', 'status');
+      barra.innerHTML = '<span></span><button type="button" class="btn btn-secondary btn-sm"></button>';
+      document.body.appendChild(barra);
+    }
+    barra.classList.toggle('sync-bar-erro', !!(erro && pendentes));
+    barra.firstElementChild.textContent = texto;
+    barra.lastElementChild.textContent = botao;
+    barra.lastElementChild.onclick = () => {
+      if (erro && pendentes) { PCF.Sync.tentarNovamente(); return; }
+      if (formularioAlterado() && !confirm('Há dados não salvos neste formulário. Atualizar a tela mesmo assim?')) return;
+      route();
+    };
+  };
+  window.addEventListener('pcf:sync', renderSyncBar);
 
   /* ==================== GLOBAL ALERTAS ==================== */
   
@@ -2272,16 +2326,18 @@ PCF.App = (() => {
           // Verifica alertas pendentes quando o usuário fizer login
           setTimeout(checkGlobalAlerts, 1000); // Pequeno atraso para garantir que os dados estejam carregados
         } catch (err) {
-          document.getElementById('app').innerHTML = `<div style="padding:2rem"><div class="alert alert-error"><strong>Erro ao carregar dados.</strong><br>${err.message}</div></div>`;
+          document.getElementById('app').innerHTML = `<div style="padding:2rem"><div class="alert alert-error"><strong>Erro ao carregar dados.</strong><br>${H.esc(err.message)}</div></div>`;
         }
       } else {
         stopGlobalAlertSystem();
+        if (S.saindo()) return; // a página vai recarregar
+        S.limparMemoria();
         route();
       }
     });
   };
 
-  return { boot, route, registerChart, destroyCharts, applyTheme, applyStandardHeader };
+  return { boot, route, renderAtividades, registerChart, destroyCharts, applyTheme, applyStandardHeader };
 })();
 
 document.addEventListener('DOMContentLoaded', PCF.App.boot);

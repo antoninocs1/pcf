@@ -32,6 +32,10 @@ PCF.Firebase = (() => {
   const auth = firebase.auth();
   const db   = firebase.firestore();
 
+  // Cópia dos dados no aparelho, para abrir sem internet. É apagada ao sair da conta.
+  db.enablePersistence({ synchronizeTabs: true })
+    .catch(err => console.warn('[PCF] Sem cópia local dos dados:', err.code));
+
   // Persistência de sessão: LOCAL = sobrevive ao fechamento do navegador
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 

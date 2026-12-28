@@ -4,8 +4,6 @@
 window.PCF = window.PCF || {};
 PCF.Pages = PCF.Pages || {};
 
-const checkAndShowAlerts = () => {};
-
 (() => {
   const S = PCF.Store;
   const H = PCF.Helpers;
@@ -17,18 +15,6 @@ const checkAndShowAlerts = () => {};
   const MONTH_LABEL = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 
   let _clockInterval = null;
-  const isCompromissoAtrasado = (data, hora) => {
-    if (!data) return false;
-    const agora = new Date();
-    if (!hora) {
-      const hoje = H.dataISO(agora);
-      return data < hoje;
-    }
-    const horaCompleta = hora.length === 5 ? `${hora}:00` : hora;
-    const dateTime = new Date(`${data}T${horaCompleta}`);
-    if (Number.isNaN(dateTime.getTime())) return false;
-    return dateTime < agora;
-  };
 
   PCF.Pages.agenda = (container) => {
     const today = new Date();
@@ -208,66 +194,7 @@ const checkAndShowAlerts = () => {};
       return alertas;
     };
 
-    const showCompromissoModal = (compromisso, tipo) => {
-      // Remove modais existentes
-      const existingModals = document.querySelectorAll('.compromisso-modal');
-      existingModals.forEach(modal => modal.remove());
-
-      const overlay = document.createElement('div');
-      overlay.className = 'modal-overlay compromisso-modal';
-      overlay.innerHTML = `
-        <div class="modal">
-          <h3>${tipo === 'atrasado' ? 'Aviso de compromisso em atraso!' : 'Aviso de compromisso!'}</h3>
-          <div class="modal-body">
-            <p><strong>Descrição do compromisso:</strong></p>
-            <p>${H.esc(compromisso.compromisso)}</p>
-            <p><strong>Data - Hora:</strong></p>
-            <p>${H.formatarData(compromisso.data)} ${compromisso.hora || ''}</p>
-          </div>
-          <div class="modal-actions">
-            <button class="btn btn-secondary" id="compromisso-cancelar">Cancelar</button>
-            <button class="btn btn-primary" id="compromisso-ok">OK</button>
-          </div>
-        </div>`;
-      document.body.appendChild(overlay);
-
-      // Botão OK
-      document.getElementById('compromisso-ok').onclick = () => {
-        S.updateCompromisso(compromisso.id, { status: 'Concluído' });
-        overlay.remove();
-        render();
-      };
-
-      // Botão Cancelar
-      document.getElementById('compromisso-cancelar').onclick = () => {
-        S.updateCompromisso(compromisso.id, { status: 'Cancelado' });
-        overlay.remove();
-        render();
-      };
-
-      // Fechar ao clicar fora
-      overlay.onclick = (e) => {
-        if (e.target === overlay) {
-          // Se fechar sem clicar em botões, mantém como Pendente
-          overlay.remove();
-        }
-      };
-    };
-
-    const checkAndShowAlerts = () => {};
-
-    const startAlertChecking = () => {
-      checkAndShowAlerts();
-    };
-
-    const stopAlertChecking = () => {
-      return null;
-    };
-
     const render = () => {
-      // Para a verificação de alertes anterior
-      stopAlertChecking();
-      
       const compromissos = S.getCompromissos().sort((a, b) => {
         const cmpData = a.data.localeCompare(b.data);
         if (cmpData !== 0) return cmpData;
@@ -281,53 +208,6 @@ const checkAndShowAlerts = () => {};
       const calendarCells = buildCalendarGrid(currentMonth, countsByDate);
       const agendaConfig = S.getAgendaConfig ? S.getAgendaConfig() : { avisoSonoroAtivo: true };
       const alertas = checkAlertas();
-
-      /* ---- Painel de Aniversários ---- */
-      const _buildBirthdayPanel = () => {
-        const contatosList = S.getContatos ? S.getContatos() : [];
-        const session = S.getSession ? S.getSession() : null;
-        const userProfile = session ? S.getUserById(session.userId) : null;
-        const hojeStr = H.hoje();
-        const mmddOf = function(iso) { return iso ? iso.slice(5) : ''; };
-        const mmAtual = hojeStr.slice(5, 7);
-        const hojeMMDD = hojeStr.slice(5);
-        const fmtD = function(iso) { return H.formatarData(iso); };
-        const anivHoje = [];
-        const anivMes = [];
-        if (userProfile && userProfile.dataNascimento) {
-          const md = mmddOf(userProfile.dataNascimento);
-          if (md.slice(0, 2) === mmAtual) {
-            const entry = { nome: (userProfile.nome || 'Você') + ' \uD83D\uDC51', nasc: userProfile.dataNascimento };
-            if (md === hojeMMDD) anivHoje.push(entry); else anivMes.push(entry);
-          }
-        }
-        contatosList.forEach(function(c) {
-          if (!c.dataNascimento) return;
-          const md = mmddOf(c.dataNascimento);
-          if (md.slice(0, 2) !== mmAtual) return;
-          const entry = { nome: c.nome, nasc: c.dataNascimento };
-          if (md === hojeMMDD) anivHoje.push(entry); else anivMes.push(entry);
-        });
-        if (!anivHoje.length && !anivMes.length) return '';
-        let html = '<div class="card" style="margin-top:1rem"><h3>\uD83C\uDF82 Anivers\u00E1rios do M\u00EAs</h3>';
-        if (anivHoje.length) {
-          html += '<div class="aniversarios-panel aniversarios-hoje-panel"><div class="aniversarios-title">\uD83C\uDF89 Aniversariantes de Hoje</div>';
-          anivHoje.forEach(function(a) {
-            html += '<div class="aniversario-item aniversario-hoje"><span class="aniversario-icon">\uD83C\uDF81</span><span class="aniversario-nome">' + H.esc(a.nome) + '</span><span class="aniversario-data">' + fmtD(a.nasc) + ' \u2014 <strong>HOJE!</strong></span></div>';
-          });
-          html += '</div>';
-        }
-        if (anivMes.length) {
-          html += '<div class="aniversarios-panel" style="margin-top:' + (anivHoje.length ? '12px' : '0') + '"><div class="aniversarios-title" style="color:var(--text-muted)">\uD83D\uDCC5 Outros no m\u00EAs</div>';
-          anivMes.forEach(function(a) {
-            html += '<div class="aniversario-item"><span class="aniversario-icon">\uD83C\uDF88</span><span class="aniversario-nome">' + H.esc(a.nome) + '</span><span class="aniversario-data">' + fmtD(a.nasc) + '</span></div>';
-          });
-          html += '</div>';
-        }
-        html += '</div>';
-        return html;
-      };
-      const birthdayHtml = _buildBirthdayPanel();
 
       container.innerHTML = `
         <div class="page">
@@ -632,7 +512,6 @@ const checkAndShowAlerts = () => {};
       document.getElementById('ag-sound-toggle').onchange = (e) => {
         S.saveAgendaConfig({ avisoSonoroAtivo: e.target.checked });
       };
-      startAlertChecking();
 
       // Adicionar compromisso
       document.getElementById('agenda-form').onsubmit = (e) => {
@@ -643,7 +522,7 @@ const checkAndShowAlerts = () => {};
           hora: document.getElementById('ag-hora').value,
           status: document.getElementById('ag-status').value,
         };
-        if (isCompromissoAtrasado(novoCompromisso.data, novoCompromisso.hora)) {
+        if (H.compromissoAtrasado(novoCompromisso.data, novoCompromisso.hora)) {
           alert('Data/horário atrasado!');
           return;
         }
@@ -723,7 +602,7 @@ const checkAndShowAlerts = () => {};
           hora: document.getElementById('ag-e-hora').value,
           status: document.getElementById('ag-e-status').value,
         };
-        if (isCompromissoAtrasado(compromissoAtualizado.data, compromissoAtualizado.hora)) {
+        if (H.compromissoAtrasado(compromissoAtualizado.data, compromissoAtualizado.hora)) {
           alert('Data/horário atrasado!');
           return;
         }
@@ -966,14 +845,10 @@ const checkAndShowAlerts = () => {};
     
     // Função de limpeza para quando a página for destruída
     return () => {
-      stopAlertChecking();
       if (_clockInterval) {
         clearInterval(_clockInterval);
         _clockInterval = null;
       }
     };
   };
-  })();
-  
-   // Exporta função para verificação de alertas
-   PCF.Pages.checkAgendaAlerts = checkAndShowAlerts;
+})();
