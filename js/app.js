@@ -1504,12 +1504,6 @@ PCF.App = (() => {
     document.getElementById('btn-home-back').onclick = () => { location.hash = '#home'; };
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebar-toggle');
-    const closeMobileSidebar = () => {
-      sidebar.classList.remove('open');
-      document.body.classList.remove('sidebar-open');
-      sidebarToggle.setAttribute('aria-expanded', 'false');
-      sidebarToggle.setAttribute('aria-label', 'Abrir menu');
-    };
     sidebarToggle.onclick = () => {
       const isOpen = sidebar.classList.toggle('open');
       document.body.classList.toggle('sidebar-open', isOpen);
@@ -1630,7 +1624,18 @@ PCF.App = (() => {
   let _rotaAtual = null;
   let _revertendoRota = false;
 
+  const closeMobileSidebar = () => {
+    document.body.classList.remove('sidebar-open');
+    document.getElementById('sidebar')?.classList.remove('open');
+    const toggle = document.getElementById('sidebar-toggle');
+    toggle?.setAttribute('aria-expanded', 'false');
+    toggle?.setAttribute('aria-label', 'Abrir menu');
+  };
+
   const route = () => {
+    // Menu lateral e Política de Privacidade travam a rolagem do body: ao trocar de tela, libera
+    closeMobileSidebar();
+    document.body.classList.remove('privacy-modal-open');
     if (!S.getSession()) {
       if ((location.hash || '').split('?')[0] === '#apoie') {
         destroyCharts();

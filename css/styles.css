@@ -2223,7 +2223,8 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 .rv-btns { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 
 /* ==================== LANDING PAGE ==================== */
-.landing-page { min-height: 100vh; background: var(--bg); overflow-x: hidden; }
+/* clip, e não hidden: hidden criaria uma segunda área de rolagem dentro da página, que prende o toque no celular */
+.landing-page { min-height: 100vh; background: var(--bg); overflow-x: clip; }
 
 /* ---- Header ---- */
 .landing-header {
