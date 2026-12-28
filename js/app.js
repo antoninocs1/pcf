@@ -9,7 +9,7 @@ PCF.APP_VERSION = '1.008';
    https://s05.flagcounter.com/count2/AbCd/... -> 's05/AbCd'.
    Não repita o do EvangLar (s05/2GiF) nem o do MathAcs (s05/Y09x): as visitas se misturariam.
    Vazio, o quadro não aparece. */
-PCF.FLAG_COUNTER = '';
+PCF.FLAG_COUNTER = 's05/O7m6';
 
 PCF.App = (() => {
   const S = PCF.Store;
@@ -411,9 +411,9 @@ PCF.App = (() => {
       const base = `https://${servidor}.flagcounter.com`;
       const quadro = document.getElementById('flag-counter');
       const img = quadro.querySelector('img');
-      quadro.querySelectorAll('a').forEach(a => { a.href = `${base}/more/${codigo}/`; });
+      quadro.querySelectorAll('a').forEach(a => { a.href = `https://info.flagcounter.com/${codigo}`; });
       img.onload = () => { quadro.hidden = false; };
-      img.src = `${base}/count2/${codigo}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_0/pageviews_0/flags_0/percent_0/`;
+      img.src = `${base}/count2/${codigo}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_1/pageviews_1/flags_0/percent_0/`;
     }
 
     /* Tabs */
