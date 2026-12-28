@@ -4,6 +4,12 @@
 window.PCF = window.PCF || {};
 PCF.Pages = PCF.Pages || {};
 PCF.APP_VERSION = '1.008';
+/* Flag Counter (visitantes por país): servidor e código do contador do PCF, criado em
+   flagcounter.com. Estão no endereço que o site fornece:
+   https://s05.flagcounter.com/count2/AbCd/... -> 's05/AbCd'.
+   Não repita o do EvangLar (s05/2GiF) nem o do MathAcs (s05/Y09x): as visitas se misturariam.
+   Vazio, o quadro não aparece. */
+PCF.FLAG_COUNTER = '';
 
 PCF.App = (() => {
   const S = PCF.Store;
@@ -288,6 +294,12 @@ PCF.App = (() => {
             <a href="#apoie" class="landing-footer-link"><i data-lucide="heart"></i> Nos apoie</a>
           </div>
           <p class="landing-visit-counter"><i data-lucide="eye"></i> <span id="visit-count-label"></span></p>
+          <div class="flag-counter" id="flag-counter" hidden>
+            <a class="flag-counter-quadro" target="_blank" rel="noopener" title="Ver todos os países e estatísticas">
+              <img alt="Visitantes por país (Flag Counter)" width="230">
+            </a>
+            <a class="flag-counter-mais" target="_blank" rel="noopener">Ver todos os países e estatísticas →</a>
+          </div>
         </footer>
 
         <div class="privacy-modal" id="privacy-modal" aria-hidden="true">
@@ -297,7 +309,7 @@ PCF.App = (() => {
               <div>
                 <span class="landing-badge">Privacidade e LGPD</span>
                 <h2 id="privacy-title">Política de Privacidade do PCF</h2>
-                <p>Última atualização: 2 de agosto de 2026</p>
+                <p>Última atualização: ${PCF.FLAG_COUNTER ? '27 de dezembro de 2026' : '2 de agosto de 2026'}</p>
               </div>
               <button type="button" class="privacy-close" data-close-privacy aria-label="Fechar Política de Privacidade">
                 <i data-lucide="x"></i>
@@ -317,6 +329,7 @@ PCF.App = (() => {
 
               <h3>4. Armazenamento, segurança e compartilhamento</h3>
               <p>Os dados da conta e da aplicação são armazenados em serviços do Firebase, fornecidos pelo Google. Se você escolher “Entrar com Google”, os dados necessários à autenticação também serão tratados pelo Google. O PCF não comercializa dados pessoais. O compartilhamento fica limitado a fornecedores essenciais ao funcionamento e segurança da aplicação ou a hipóteses exigidas por lei.</p>
+              ${PCF.FLAG_COUNTER ? '<p>A página inicial exibe um contador de visitantes por país fornecido pelo Flag Counter (flagcounter.com). Ao carregá-lo, seu navegador envia a esse serviço dados técnicos da visita, como o endereço IP, usado para identificar o país. Nenhum dado da sua conta ou dos seus registros é enviado.</p>' : ''}
               <p>São adotadas medidas técnicas e administrativas razoáveis para proteger os dados contra acesso, alteração, divulgação ou destruição não autorizados. Nenhum sistema, entretanto, é totalmente isento de riscos.</p>
 
               <h3>5. Retenção e exclusão</h3>
@@ -390,6 +403,18 @@ PCF.App = (() => {
         if (el) el.textContent = count === 1 ? '1 acesso registrado' : `${count.toLocaleString('pt-BR')} acessos registrados`;
       } catch (_) {}
     })();
+
+    /* Flag Counter: só no site publicado; aparece quando a imagem chega (sem internet, continua oculto) */
+    const publicado = location.protocol !== 'file:' && !['localhost', '127.0.0.1'].includes(location.hostname);
+    if (PCF.FLAG_COUNTER && publicado) {
+      const [servidor, codigo] = PCF.FLAG_COUNTER.split('/');
+      const base = `https://${servidor}.flagcounter.com`;
+      const quadro = document.getElementById('flag-counter');
+      const img = quadro.querySelector('img');
+      quadro.querySelectorAll('a').forEach(a => { a.href = `${base}/more/${codigo}/`; });
+      img.onload = () => { quadro.hidden = false; };
+      img.src = `${base}/count2/${codigo}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_0/pageviews_0/flags_0/percent_0/`;
+    }
 
     /* Tabs */
     document.querySelectorAll('.auth-tab').forEach(btn => {

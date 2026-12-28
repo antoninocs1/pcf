@@ -2448,6 +2448,15 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
   font-size: .78rem; color: var(--text-dim);
 }
 .landing-visit-counter svg { width: 13px; height: 13px; opacity: .7; }
+.flag-counter { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.flag-counter[hidden] { display: none; }
+.flag-counter-quadro {
+  display: block; padding: 6px; line-height: 0;
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.flag-counter-quadro:hover { border-color: var(--accent); }
+.flag-counter-quadro img { display: block; max-width: 100%; height: auto; }
+.flag-counter-mais { font-size: .78rem; color: var(--text-muted); }
 .landing-footer-link {
   display: inline-flex;
   align-items: center;
@@ -4085,6 +4094,7 @@ html:not([data-theme]) .word-game-intro-icon {
   font-size: .78rem;
 }
 .pwa-modal { max-width: 440px; }
+.pwa-modal .modal-actions { flex-wrap: wrap; }
 .pwa-modal p { color: var(--text-muted); line-height: 1.5; }
 .pwa-steps {
   margin: 12px 0 12px 20px;
