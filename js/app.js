@@ -1399,24 +1399,21 @@ PCF.App = (() => {
     };
   };
 
-  const limparCookiesERecarregar = async () => {
-    if (!confirm('Limpar cookies/cache deste navegador e recarregar a versão atual?')) return;
+  // Só o que é do PCF: PCF, DinoGames, MathAcs, SSena e EvangLar ficam no mesmo endereço e dividem caches e cookies.
+  const limparCacheERecarregar = async () => {
+    if (!confirm('Limpar o cache do PCF e recarregar a versão atual?')) return;
     try {
-      document.cookie.split(';').forEach(cookie => {
-        const nome = cookie.split('=')[0].trim();
-        if (!nome) return;
-        document.cookie = `${nome}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-      });
       if (window.caches) {
         const keys = await caches.keys();
-        await Promise.all(keys.map(key => caches.delete(key)));
+        await Promise.all(keys.filter(key => key.startsWith('pcf-')).map(key => caches.delete(key)));
       }
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(reg => reg.unregister()));
+        const escopo = new URL('./', location.href).href;
+        await Promise.all(regs.filter(reg => reg.scope === escopo).map(reg => reg.unregister()));
       }
     } catch (err) {
-      console.warn('[PCF] Falha ao limpar cache/cookies:', err);
+      console.warn('[PCF] Falha ao limpar o cache:', err);
     } finally {
       const url = new URL(window.location.href);
       url.searchParams.set('refresh', Date.now().toString());
@@ -1451,7 +1448,7 @@ PCF.App = (() => {
             <div class="user-info">
               <span class="user-name">${H.esc(user?.nome || session.login)}</span>
               <button id="btn-meu-perfil" class="btn-link btn-gear" title="Editar meu perfil"><i data-lucide="settings"></i></button>
-              <button id="btn-refresh-cache" class="btn-link btn-gear" title="Limpar cookies/cache e carregar versão atual"><i data-lucide="refresh-cw"></i></button>
+              <button id="btn-refresh-cache" class="btn-link btn-gear" title="Limpar o cache e carregar versão atual"><i data-lucide="refresh-cw"></i></button>
               <button id="btn-logout" class="btn-link" title="Sair"><i data-lucide="log-out"></i> Sair</button>
             </div>
           </div>
@@ -1483,7 +1480,7 @@ PCF.App = (() => {
     const gearBtn = document.getElementById('btn-meu-perfil');
     if (gearBtn) gearBtn.onclick = openMeuPerfil;
     const refreshCacheBtn = document.getElementById('btn-refresh-cache');
-    if (refreshCacheBtn) refreshCacheBtn.onclick = limparCookiesERecarregar;
+    if (refreshCacheBtn) refreshCacheBtn.onclick = limparCacheERecarregar;
     // Toggle do efeito lanterna
     const partBtn = document.getElementById('particle-toggle-button');
     if (partBtn) {

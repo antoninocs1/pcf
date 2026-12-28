@@ -4,7 +4,7 @@
    usa o cache quando estiver offline. Firebase/Firestore e
    requisições de outras origens não passam pelo cache.
    ======================================================== */
-const CACHE_NAME = 'pcf-shell-v8';
+const CACHE_NAME = 'pcf-shell-v9';
 const SHELL = [
   './',
   './index.html',
@@ -28,10 +28,11 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Apaga só as versões antigas do PCF: os outros apps do mesmo endereço dividem este armazenamento.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('pcf-') && k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
